@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Token DApp</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background blobs -->
+  <div class="bg-blob blob1"></div>
+  <div class="bg-blob blob2"></div>
+  <div class="bg-blob blob3"></div>
+
+  <div class="container">
+
+    <!-- ── HEADER ── -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">🪙</div>
+        <div>
+          <h1>MyToken DApp</h1>
+          <p class="subtitle">ERC-20 Token Interface</p>
+        </div>
+      </div>
+      <div class="wallet-area">
+        <div class="status-dot" id="statusDot"></div>
+        <span class="status-text" id="status">Not connected</span>
+        <button class="connect-btn" id="connectBtn" onclick="connectWallet()">Connect</button>
+      </div>
+    </header>
+
+    <!-- ── TABS ── -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('read', this)">📖 Read</button>
+      <button class="tab" onclick="switchTab('write', this)">✍️ Write</button>
+      <button class="tab" onclick="switchTab('owner', this)">👑 Owner</button>
+    </div>
+
+    <!-- ── READ TAB ── -->
+    <div class="tab-content active" id="tab-read">
+
+      <!-- Token Info -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon read-icon">📊</div>
+          <div>
+            <div class="card-title">Token Info</div>
+            <div class="card-desc">name · symbol · decimals · totalSupply · paused · owner</div>
+          </div>
+          <span class="badge badge-read">read</span>
+        </div>
+        <button class="btn btn-primary" onclick="getTokenInfo()">
+          <span class="btn-icon">⚡</span> Fetch Info
+        </button>
+        <div class="result" id="infoResult"></div>
+      </div>
+
+      <!-- balanceOf -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon read-icon">💰</div>
+          <div>
+            <div class="card-title">balanceOf</div>
+            <div class="card-desc">Check token balance of any address</div>
+          </div>
+          <span class="badge badge-read">read</span>
+        </div>
+        <div class="input-group">
+          <label>Wallet Address</label>
+          <input type="text" id="balanceAddress" placeholder="0x..."/>
+        </div>
+        <button class="btn btn-primary" onclick="checkBalance()">
+          <span class="btn-icon">🔍</span> Check Balance
+        </button>
+        <div class="result" id="balanceResult"></div>
+      </div>
+
+      <!-- allowance -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon read-icon">🔐</div>
+          <div>
+            <div class="card-title">allowance</div>
+            <div class="card-desc">Check approved spending limit</div>
+          </div>
+          <span class="badge badge-read">read</span>
+        </div>
+        <div class="input-group">
+          <label>Owner Address</label>
+          <input type="text" id="allowanceOwner" placeholder="0x..."/>
+        </div>
+        <div class="input-group">
+          <label>Spender Address</label>
+          <input type="text" id="allowanceSpender" placeholder="0x..."/>
+        </div>
+        <button class="btn btn-primary" onclick="checkAllowance()">
+          <span class="btn-icon">🔍</span> Check Allowance
+        </button>
+        <div class="result" id="allowanceResult"></div>
+      </div>
+
+      <!-- paused -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon read-icon">⏸️</div>
+          <div>
+            <div class="card-title">paused</div>
+            <div class="card-desc">Check if transfers are currently paused</div>
+          </div>
+          <span class="badge badge-read">read</span>
+        </div>
+        <button class="btn btn-primary" onclick="checkPaused()">
+          <span class="btn-icon">🔍</span> Check Status
+        </button>
+        <div class="result" id="pausedResult"></div>
+      </div>
+
+    </div>
+
+    <!-- ── WRITE TAB ── -->
+    <div class="tab-content" id="tab-write">
+
+      <!-- transfer -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon write-icon">📤</div>
+          <div>
+            <div class="card-title">transfer</div>
+            <div class="card-desc">Send tokens to another address</div>
+          </div>
+          <span class="badge badge-write">write</span>
+        </div>
+        <div class="input-group">
+          <label>Recipient Address</label>
+          <input type="text" id="transferTo" placeholder="0x..."/>
+        </div>
+        <div class="input-group">
+          <label>Amount (MTK)</label>
+          <input type="number" id="transferAmount" placeholder="0.0" min="0"/>
+        </div>
+        <button class="btn btn-success" onclick="transferTokens()">
+          <span class="btn-icon">🚀</span> Transfer
+        </button>
+        <div class="result" id="transferResult"></div>
+      </div>
+
+      <!-- approve -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon write-icon">✅</div>
+          <div>
+            <div class="card-title">approve</div>
+            <div class="card-desc">Allow a spender to use your tokens</div>
+          </div>
+          <span class="badge badge-write">write</span>
+        </div>
+        <div class="input-group">
+          <label>Spender Address</label>
+          <input type="text" id="approveSpender" placeholder="0x..."/>
+        </div>
+        <div class="input-group">
+          <label>Amount (MTK)</label>
+          <input type="number" id="approveAmount" placeholder="0.0" min="0"/>
+        </div>
+        <button class="btn btn-success" onclick="approveSpender()">
+          <span class="btn-icon">✅</span> Approve
+        </button>
+        <div class="result" id="approveResult"></div>
+      </div>
+
+      <!-- transferFrom -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon write-icon">🔄</div>
+          <div>
+            <div class="card-title">transferFrom</div>
+            <div class="card-desc">Transfer tokens on behalf of another address</div>
+          </div>
+          <span class="badge badge-write">write</span>
+        </div>
+        <div class="input-group">
+          <label>From Address</label>
+          <input type="text" id="transferFromAddr" placeholder="0x..."/>
+        </div>
+        <div class="input-group">
+          <label>To Address</label>
+          <input type="text" id="transferFromTo" placeholder="0x..."/>
+        </div>
+        <div class="input-group">
+          <label>Amount (MTK)</label>
+          <input type="number" id="transferFromAmount" placeholder="0.0" min="0"/>
+        </div>
+        <button class="btn btn-success" onclick="doTransferFrom()">
+          <span class="btn-icon">🔄</span> Transfer From
+        </button>
+        <div class="result" id="transferFromResult"></div>
+      </div>
+
+      <!-- burn -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon danger-icon">🔥</div>
+          <div>
+            <div class="card-title">burn</div>
+            <div class="card-desc">Permanently destroy tokens from your balance</div>
+          </div>
+          <span class="badge badge-danger">irreversible</span>
+        </div>
+        <div class="input-group">
+          <label>Amount to Burn (MTK)</label>
+          <input type="number" id="burnAmount" placeholder="0.0" min="0"/>
+        </div>
+        <button class="btn btn-danger" onclick="burnTokens()">
+          <span class="btn-icon">🔥</span> Burn Tokens
+        </button>
+        <div class="result" id="burnResult"></div>
+      </div>
+
+    </div>
+
+    <!-- ── OWNER TAB ── -->
+    <div class="tab-content" id="tab-owner">
+
+      <div class="owner-notice">
+        <span>👑</span> These functions are restricted to the contract owner only
+      </div>
+
+      <!-- mint -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon owner-icon">🪙</div>
+          <div>
+            <div class="card-title">mint</div>
+            <div class="card-desc">Create new tokens and send to an address</div>
+          </div>
+          <span class="badge badge-owner">owner</span>
+        </div>
+        <div class="input-group">
+          <label>Recipient Address</label>
+          <input type="text" id="mintTo" placeholder="0x..."/>
+        </div>
+        <div class="input-group">
+          <label>Amount to Mint (MTK)</label>
+          <input type="number" id="mintAmount" placeholder="0.0" min="0"/>
+        </div>
+        <button class="btn btn-owner" onclick="mintTokens()">
+          <span class="btn-icon">⚒️</span> Mint Tokens
+        </button>
+        <div class="result" id="mintResult"></div>
+      </div>
+
+      <!-- pause / unpause -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon owner-icon">🛡️</div>
+          <div>
+            <div class="card-title">pause / unpause</div>
+            <div class="card-desc">Freeze or resume all token transfers</div>
+          </div>
+          <span class="badge badge-owner">owner</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-danger" onclick="pauseToken()">
+            <span class="btn-icon">⏸️</span> Pause
+          </button>
+          <button class="btn btn-success" onclick="unpauseToken()">
+            <span class="btn-icon">▶️</span> Unpause
+          </button>
+        </div>
+        <div class="result" id="pauseResult"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
